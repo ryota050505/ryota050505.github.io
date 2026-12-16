@@ -5,20 +5,10 @@
   />
 </template>
 
-<script lang="ts">
-import {
-  Component,
-  PropSync,
-  Vue,
-} from 'nuxt-property-decorator'
-@Component
-export default class NavIcon extends Vue {
-  @PropSync('drawer', { type: Boolean, required: true })
-  private syncedDrawer!: boolean
+<script setup lang="ts">
+const drawer = defineModel<boolean>('drawer', { required: true })
 
-  private updateDrawer() {
-    this.syncedDrawer = true
-  }
+const updateDrawer = () => {
+  drawer.value = true
 }
-
 </script>
