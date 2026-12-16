@@ -37,7 +37,7 @@
     "remark-emoji": "^2.2.0",
     "remark-math": "4.0.0",
     "remark-toc": "^8.0.1",
-    "vue": "^2.6.14",
+    "vue": "^3.0.0",
     "vue-scrollto": "^2.20.0",
     "vue-server-renderer": "^2.6.14",
     "vue-template-compiler": "^2.6.14",
