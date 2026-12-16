@@ -43,7 +43,7 @@ markdownをHTMLに変換してくれる便利なやつです。
 
 `nuxt.config.js`に以下を追記
 
-```js:nuxt.config.js
+```js [nuxt.config.js]
   
 {
   modules: [
@@ -57,7 +57,7 @@ markdownをHTMLに変換してくれる便利なやつです。
 <br>
 
 `nuxt-create-app`のmodules選択の際に`Content`を選択していれば、既に記入されていると思います。
-```bash:nuxt-create-appのmodules選択画面
+```bash [nuxt-create-appのmodules選択画面]
   
 Nuxt.js modules
 >( ) Axios - Promise based HTTP client
@@ -95,7 +95,7 @@ content/
 色々書き方があるので気になる方は[公式サイト](https://content.nuxtjs.org/writing)を参照してください。  
 個人的に良いなと思ったのは、VueComponentをmarkdown内で使用できることです。
 
-```html:hoge-1.md
+```html [hoge-1.md]
   
 <!-- フロントマター -->
 ---
@@ -122,7 +122,7 @@ asyncData、fetchなどでは`context.$content`でアクセス可能です。
 
 ### 一覧取得
 
-```ts:blogs.vue
+```ts [blogs.vue]
   
 <script lang="ts">
 import {
@@ -169,7 +169,7 @@ pages/
 ```
 <br>
 
-```ts:_slug.vue
+```ts [_slug.vue]
   
 import {
   Component,
@@ -198,7 +198,7 @@ export default class BlogDetail extends Vue {
 
 取得した`content`を`template`で表示します。
 
-```vue:_slug.vue
+```vue [_slug.vue]
   
 <template>
   <article>
@@ -214,7 +214,7 @@ export default class BlogDetail extends Vue {
 
 `content`には`toc`という目次の配列が入っているので、これを使用してページ内リンクを作成することも可能です。
 
-```vue:_slug.vue
+```vue [_slug.vue]
   
 <template>
   <v-list-item
@@ -236,7 +236,7 @@ export default class BlogDetail extends Vue {
 
 このサイトはGitHub Pagesにデプロイしているのですが、GitHub Pagesにデプロイする際は`nuxt.config.js`でrouterにbaseのURLを教えてやらないと404になってしまいます。
 
-```js:nuxt.config.js
+```js [nuxt.config.js]
   
   const env = process.env.NODE_ENV
   const url = env === 'production' ? '/takoyaki' : '/'
@@ -273,7 +273,7 @@ __2022/04/01追記__
 
 その他remarkプラグインとか、テーマの設定も`yarn add`してから`nuxt.config.js`の`content`で設定できます。
 
-```js:nuxt.config.js
+```js [nuxt.config.js]
   
 content: {
   markdown: {
