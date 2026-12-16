@@ -1,20 +1,16 @@
 export type Blog = {
   title: string
-  description: string
-  dir: string
-  extention: string
-  fullscreen: boolean
-  imgsrc: string
+  description?: string
+  imgsrc?: string
   path: string
-  position: number
-  slug: string
-  toc: Array<Object>
-  version: number
-  body: object
-  category: string
-  tags: Array<string>
-  createdAt: string
-  updatedAt: string
+  position?: number
+  category?: string
+  tags?: string[]
+  version?: number
+  fullscreen?: boolean
+  body?: unknown
+  createdAt?: string
+  updatedAt?: string
 }
 
 export type BlogList = Blog[]
