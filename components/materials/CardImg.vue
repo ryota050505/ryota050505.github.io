@@ -1,24 +1,18 @@
 <template>
   <v-img
-    :src="require(`@/assets/img/${imgSrc}`)"
-    :aspect-ratio="16/9"
-    contain
+    :src="resolveImg(imgSrc)"
+    :aspect-ratio="16 / 9"
     class="my-5 mx-5"
     style="position: relative;"
   >
-    <slot/>
+    <slot />
   </v-img>
 </template>
 
-<script lang="ts">
-import {
-  Component,
-  Prop,
-  Vue,
-} from 'nuxt-property-decorator'
-@Component
-export default class BlogsCardImg extends Vue {
-  @Prop({ type: String, required: true })
-  private imgSrc!: string
-}
+<script setup lang="ts">
+import { resolveImg } from '~/lib/img'
+
+defineProps<{
+  imgSrc: string
+}>()
 </script>
