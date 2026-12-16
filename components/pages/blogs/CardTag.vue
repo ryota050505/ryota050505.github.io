@@ -3,12 +3,12 @@
     :class="'card-tag'"
   >
     <v-icon
-      small
-      color="light-blue darken-3"
+      size="small"
+      color="light-blue-darken-3"
     >
       mdi-tag
     </v-icon>
-    <slot/>
+    <slot />
   </span>
 </template>
 
