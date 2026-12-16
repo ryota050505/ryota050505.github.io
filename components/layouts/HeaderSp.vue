@@ -2,25 +2,23 @@
   <v-app-bar
     app
     color="base"
-    flat
-    clipped-left
+    elevation="0"
   >
     <v-container class="py-0 fill-height">
       <MaterialsNavIcon
-        :drawer.sync="drawer"
+        v-model:drawer="drawer"
       />
 
-      <MaterialsLogo
-      />
+      <MaterialsLogo />
 
       <MaterialsNavList
-        :drawer.sync="drawer"
+        v-model:drawer="drawer"
       >
         <template
           v-for="(link, i) in linkList"
+          :key="i"
         >
           <MaterialsHeaderLinkSp
-            :key="i"
             :link="link"
           />
         </template>
@@ -29,15 +27,16 @@
   </v-app-bar>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
+import { ref } from 'vue'
+
 import {
-  Component
-} from 'nuxt-property-decorator'
+  LINK_LIST,
+} from '~/constants/Header'
+import type {
+  LinkList,
+} from '~/types/LinkList'
 
-import Header from './Header.vue'
-
-@Component
-export default class HeaderSp extends Header {
-  private drawer = false
-}
+const linkList: LinkList = LINK_LIST
+const drawer = ref(false)
 </script>
