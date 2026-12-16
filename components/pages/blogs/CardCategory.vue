@@ -3,12 +3,12 @@
     :class="'card-category'"
   >
     <v-icon
-      small
-      color="brown lighten-1"
+      size="small"
+      color="brown-lighten-1"
     >
       mdi-folder
     </v-icon>
-    <slot/>
+    <slot />
   </span>
 </template>
 
