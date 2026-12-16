@@ -1,8 +1,3 @@
-import {
-  mdiGithub,
-  mdiTwitter,
-  mdiYoutube
-} from "@mdi/js"
 
 export const FOOTER_CONTACT_LIST = [
   // {
@@ -14,7 +9,7 @@ export const FOOTER_CONTACT_LIST = [
   {
     title: 'GitHub',
     to: 'https://github.com/ryota050505',
-    icon: mdiGithub,
+    icon: 'mdi-github',
     color: 'grey',
   },
   // {
