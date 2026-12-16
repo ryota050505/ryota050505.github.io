@@ -1,19 +1,17 @@
 <template>
   <v-card
+    v-if="weather"
     class="ma-4"
-    light
     width="250"
     @click="toggle"
   >
     <v-list>
-      <v-list-item three-line>
-        <v-list-item-content>
-          <v-list-item-title class="text-h5">
-            {{ City }} {{ implementsCurrent(Weather)? '(現在)':'' }}
-          </v-list-item-title>
-          <v-list-item-subtitle>{{ showTime }}</v-list-item-subtitle>
-          <v-list-item-subtitle>{{ description }}</v-list-item-subtitle>
-        </v-list-item-content>
+      <v-list-item>
+        <v-list-item-title class="text-h5">
+          {{ city }} {{ implementsCurrent(weather) ? '(現在)' : '' }}
+        </v-list-item-title>
+        <v-list-item-subtitle>{{ showTime }}</v-list-item-subtitle>
+        <v-list-item-subtitle>{{ description }}</v-list-item-subtitle>
       </v-list-item>
     </v-list>
 
@@ -24,14 +22,14 @@
           cols="6"
         >
           <span
-            v-if="implementsDaily(Weather)"
+            v-if="implementsDaily(weather)"
           >
-            {{ Math.ceil(Weather.temp.min) + '&deg;C' + '/' + Math.ceil(Weather.temp.max) + '&deg;C' }}
+            {{ Math.ceil(weather.temp.min) + '&deg;C' + '/' + Math.ceil(weather.temp.max) + '&deg;C' }}
           </span>
           <span
-            v-else-if="implementsCurrent(Weather) || implementsHourly(Weather)"
+            v-else-if="implementsCurrent(weather) || implementsHourly(weather)"
           >
-            {{ Math.ceil(Weather.temp) + '&deg;C' }}
+            {{ Math.ceil(weather.temp) + '&deg;C' }}
           </span>
         </v-col>
         <v-col cols="6">
@@ -39,143 +37,120 @@
             :src="`http://openweathermap.org/img/wn/${Icon}@2x.png`"
             alt="Sunny image"
             width="92"
-          ></v-img>
+          />
         </v-col>
       </v-row>
     </v-card-text>
 
     <v-list>
       <v-list-item>
-        <v-list-item-icon>
+        <template #prepend>
           <v-icon>mdi-send</v-icon>
-        </v-list-item-icon>
-        <v-list-item-subtitle>{{ Weather.wind_speed }} m/s</v-list-item-subtitle>
+        </template>
+        <v-list-item-subtitle>{{ weather.wind_speed }} m/s</v-list-item-subtitle>
       </v-list-item>
 
       <v-list-item>
-        <v-list-item-icon>
+        <template #prepend>
           <v-icon>mdi-cloud-outline</v-icon>
-        </v-list-item-icon>
-        <v-list-item-subtitle>{{ Weather.clouds }}%</v-list-item-subtitle>
+        </template>
+        <v-list-item-subtitle>{{ weather.clouds }}%</v-list-item-subtitle>
       </v-list-item>
 
       <v-list-item>
-        <v-list-item-icon>
+        <template #prepend>
           <v-icon>mdi-cloud-download</v-icon>
-        </v-list-item-icon>
-        <v-list-item-subtitle>{{ Weather.pressure }} hPa</v-list-item-subtitle>
+        </template>
+        <v-list-item-subtitle>{{ weather.pressure }} hPa</v-list-item-subtitle>
       </v-list-item>
 
       <v-list-item>
-        <v-list-item-icon>
+        <template #prepend>
           <v-icon>mdi-water-percent</v-icon>
-        </v-list-item-icon>
-        <v-list-item-subtitle>{{ Weather.humidity }}%</v-list-item-subtitle>
+        </template>
+        <v-list-item-subtitle>{{ weather.humidity }}%</v-list-item-subtitle>
       </v-list-item>
 
       <v-list-item
-        v-if="(implementsDaily(Weather) || implementsHourly(Weather))"
+        v-if="implementsDaily(weather) || implementsHourly(weather)"
       >
-        <v-list-item-icon>
+        <template #prepend>
           <v-icon>mdi-weather-rainy</v-icon>
-        </v-list-item-icon>
+        </template>
         <v-list-item-subtitle>{{ Pop }}%</v-list-item-subtitle>
       </v-list-item>
-
     </v-list>
   </v-card>
 </template>
 
-<script lang="ts">
-import {
-  Component,
-  Prop,
-  Vue,
-} from 'nuxt-property-decorator'
-
-import {
+<script setup lang="ts">
+import { computed } from 'vue'
+import type {
   Base,
   Current,
   Daily,
   Hourly,
 } from '~/types/Weather'
 
-@Component
-export default class OnecallWeatherClass extends Vue{
-  @Prop({ type: Object })
-  private weather!: Base
+const props = defineProps<{
+  weather?: Base
+  active?: boolean
+  toggle?: () => void
+  city?: string
+}>()
 
-  @Prop({ type: Boolean })
-  private active!: Boolean
+const currentDateTime = computed(() => new Date((props.weather?.dt ?? 0) * 1000))
 
-  @Prop({ type: Function })
-  private toggle!: Function
-
-  @Prop({ type: String })
-  private city!: String
-
-  get Weather() {
-    return this.weather
+const temp = computed(() => {
+  if (implementsCurrent(props.weather) || implementsHourly(props.weather)) {
+    return Math.ceil(props.weather.temp) + '&deg;C'
   }
-
-  get currentDateTime() {
-    return new Date(this.weather.dt * 1000)
+  else if (implementsDaily(props.weather)) {
+    return Math.ceil(props.weather.temp.min) + '&deg;C' + '/' + Math.ceil(props.weather.temp.max) + '&deg;C'
   }
+  return undefined
+})
 
-  get temp() {
-    if (this.implementsCurrent(this.weather) || this.implementsHourly(this.weather)) {
-      return Math.ceil(this.weather.temp) + '&deg;C'
-    } else if(this.implementsDaily(this.weather)) {
-      return Math.ceil(this.weather.temp.min) + '&deg;C' + '/' + Math.ceil(this.weather.temp.max) + '&deg;C'
-    }
-  }
+const description = computed(() => props.weather?.weather?.[0]?.description ?? '')
 
-  get description() {
-    return this.weather.weather[0].description
+const showTime = computed<string>(() => {
+  if (!props.weather) {
+    return ''
   }
+  const date = currentDateTime.value
+  const dateString = date.toDateString()
+  const timeString = date.getHours() + ':' + date.getMinutes() + ':' + date.getSeconds()
+  return ((implementsCurrent(props.weather) || implementsHourly(props.weather)) ? dateString + ' ' + timeString : dateString)
+})
 
-  get showTime(): string {
-    const date = this.currentDateTime
-    const dateString = date.toDateString()
-    const timeString = date.getHours() + ':' + date.getMinutes() + ':' + date.getSeconds()
-    return ((this.implementsCurrent(this.weather) || this.implementsHourly(this.weather)) ? dateString + ' ' + timeString : dateString)
-  }
+const Icon = computed(() => props.weather?.weather?.[0]?.icon ?? '')
 
-  get City() {
-    return this.city
+const Pop = computed(() => {
+  if (implementsDaily(props.weather) || implementsHourly(props.weather)) {
+    return props.weather.pop * 100
   }
+  return null
+})
 
-  get Icon() {
-    return this.weather.weather[0].icon
-  }
+// タイプガード
+function implementsCurrent(arg: unknown): arg is Current {
+  return arg !== null &&
+    typeof arg === 'object' &&
+    typeof (arg as Current).pop === 'undefined' &&
+    typeof (arg as Current).temp === 'number'
+}
 
-  get Pop() {
-    if (this.implementsDaily(this.weather) || this.implementsHourly(this.weather)){
-      return this.weather.pop * 100
-    }
-    return null
-  }
+function implementsDaily(arg: unknown): arg is Daily {
+  return arg !== null &&
+    typeof arg === 'object' &&
+    typeof (arg as Daily).pop === 'number' &&
+    typeof (arg as Daily).temp === 'object'
+}
 
-  // タイプガード
-  private implementsCurrent(arg: any): arg is Current {
-    return arg !== null &&
-      typeof arg === "object" &&
-      typeof arg.pop === "undefined" &&
-      typeof arg.temp === "number"
-  }
-
-  private implementsDaily(arg: any): arg is Daily {
-    return arg !== null &&
-      typeof arg === "object" &&
-      typeof arg.pop === "number" &&
-      typeof arg.temp === "object"
-  }
-
-  private implementsHourly(arg: any): arg is Hourly {
-    return arg !== null &&
-      typeof arg === "object" &&
-      typeof arg.pop === "number" &&
-      typeof arg.temp === "number"
-  }
+function implementsHourly(arg: unknown): arg is Hourly {
+  return arg !== null &&
+    typeof arg === 'object' &&
+    typeof (arg as Hourly).pop === 'number' &&
+    typeof (arg as Hourly).temp === 'number'
 }
 </script>
