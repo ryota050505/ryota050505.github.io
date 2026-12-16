@@ -1,17 +1,15 @@
 <template>
   <v-lazy
     :options="{
-      threshold: 1.0
+      threshold: 1.0,
     }"
     transition="fade-transition"
-    height="100%"
+    min-height="100%"
   >
     <v-hover
-      v-slot="{ hover }"
+      v-slot="{ isHovering }"
     >
       <v-card
-        nuxt
-        light
         hover
         class="rounded-card d-flex flex-column"
         color="white"
@@ -25,10 +23,8 @@
         >
           <PagesBlogsCardImg
             :img-src="blog.imgsrc || 'nuxtjs_vuetify.png'"
-          >
-          </PagesBlogsCardImg>
-          <v-divider
           />
+          <v-divider />
           <PagesBlogsCardTitle>
             {{ blog.title }}
           </PagesBlogsCardTitle>
@@ -42,7 +38,7 @@
             {{ tag }}
           </PagesBlogsCardTag>
           <MaterialsOverRayTransition
-            :hover="hover"
+            :hover="!!isHovering"
           >
             {{ blog.description }}
           </MaterialsOverRayTransition>
@@ -52,15 +48,10 @@
   </v-lazy>
 </template>
 
-<script lang="ts">
-import {
-  Component,
-  Prop,
-  Vue,
-} from 'nuxt-property-decorator'
-@Component
-export default class BlogsContent extends Vue {
-  @Prop({ type: Object, required: true })
-  private blog!: object
-}
+<script setup lang="ts">
+import type { Blog } from '~/types/Blog'
+
+defineProps<{
+  blog: Blog
+}>()
 </script>
