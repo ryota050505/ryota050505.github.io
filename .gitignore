@@ -65,11 +65,10 @@ typings/
 # next.js build output
 .next
 
-# nuxt.js build output
+# Nuxt build output
 .nuxt
-
-# Nuxt generate
-dist
+.output
+.data
 
 # vuepress build output
 .vuepress/dist
