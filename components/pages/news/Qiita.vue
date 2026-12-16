@@ -1,12 +1,10 @@
 <template>
   <v-data-table
-    light
     :headers="headers"
     :items="items"
     :loading="!items.length"
     loading-text="Loading..."
-    :sort-by="'likes_count'"
-    sort-desc
+    :sort-by="[{ key: 'likes_count', order: 'desc' }]"
   >
     <template
       v-slot:item="{ item }"
@@ -20,7 +18,7 @@
             v-for="(tag, j) in item.tags"
             :key="j"
             class="ma-1"
-            small
+            size="small"
           >
             {{ tag.name }}
           </v-chip>
@@ -33,41 +31,38 @@
   </v-data-table>
 </template>
 
-<script lang="ts">
-import {
-  Component,
-  Prop,
-  Vue,
-} from 'nuxt-property-decorator'
+<script setup lang="ts">
+import { jumpLinkTo } from '~/lib/link'
 
-import { jumpLinkTo } from "~/lib/link"
-
-@Component
-export default class Qiita extends Vue{
-  @Prop({ type: Array, required: true })
-  private items!: Array<object>
-
-  private headers = [
-    {
-      text: 'Title',
-      sortable: false,
-      value: 'title',
-      align: 'center',
-    },
-    {
-      text: 'Tags',
-      value: 'tags',
-      sortable: false,
-      align: 'center',
-    },
-    {
-      text: 'Likes',
-      value: 'likes_count',
-      align: 'center',
-      width: 100,
-    }
-  ]
-
-  private jumpLinkTo = jumpLinkTo
+interface QiitaItem {
+  title: string
+  url: string
+  likes_count: number
+  tags: Array<{ name: string }>
 }
+
+defineProps<{
+  items: QiitaItem[]
+}>()
+
+const headers = [
+  {
+    title: 'Title',
+    sortable: false,
+    key: 'title',
+    align: 'center' as const,
+  },
+  {
+    title: 'Tags',
+    key: 'tags',
+    sortable: false,
+    align: 'center' as const,
+  },
+  {
+    title: 'Likes',
+    key: 'likes_count',
+    align: 'center' as const,
+    width: 100,
+  },
+]
 </script>
