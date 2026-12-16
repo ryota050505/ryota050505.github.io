@@ -1,33 +1,17 @@
 <template>
   <v-navigation-drawer
-    v-model="syncedDrawer"
-    app
-    fixed
-    hide-overlay
+    v-model="drawer"
+    :scrim="false"
   >
     <v-list
       nav
-      dense
+      density="compact"
     >
-      <v-list-item-group>
-        <slot
-        />
-      </v-list-item-group>
+      <slot />
     </v-list>
   </v-navigation-drawer>
 </template>
 
-<script lang="ts">
-import {
-  Component,
-  PropSync,
-  Vue,
-} from 'nuxt-property-decorator'
-
-@Component
-export default class NavList extends Vue {
-  @PropSync('drawer', { type: Boolean, required: true })
-  private syncedDrawer!: boolean
-}
-
+<script setup lang="ts">
+const drawer = defineModel<boolean>('drawer', { required: true })
 </script>
