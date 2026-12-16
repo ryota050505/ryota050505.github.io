@@ -1,13 +1,14 @@
 <template>
   <v-card-title
-    height="100%"
-    :class="$vuetify.breakpoint.mobile? 'text-body-2' : 'text-body-1'"
+    style="height: 100%"
+    :class="mobile ? 'text-body-2' : 'text-body-1'"
   >
-    <slot/>
+    <slot />
   </v-card-title>
 </template>
 
-<style lang="scss">
+<script setup lang="ts">
+import { useDisplay } from 'vuetify'
 
-
-</style>
+const { mobile } = useDisplay()
+</script>
