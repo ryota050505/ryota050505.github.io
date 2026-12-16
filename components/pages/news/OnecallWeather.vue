@@ -5,42 +5,41 @@
   >
     <v-radio-group
       v-model="selectedWeatherType"
-      row
+      inline
     >
       <v-radio
         label="Daily"
         :value="FetchType.DAILY"
-      >
-      </v-radio>
+      />
       <v-radio
         label="Hourly"
         :value="FetchType.HOURLY"
-      >
-      </v-radio>
+      />
     </v-radio-group>
     <v-slide-group
+      v-if="item?.current"
       center-active
       class=""
     >
       <v-slide-item
-        v-slot="{active, toggle}"
+        v-slot="{ isSelected, toggle }"
       >
         <PagesNewsWeatherCard
           :city="city"
           :weather="current"
-          :active="active"
+          :active="isSelected"
           :toggle="toggle"
         />
       </v-slide-item>
       <v-slide-item
-        v-for="(item, i) in Weather"
+        v-for="(weatherItem, i) in Weather"
         :key="i"
-        v-slot="{active, toggle}"
+        v-slot="{ isSelected, toggle }"
       >
         <PagesNewsWeatherCard
           :city="city"
-          :weather="item"
-          :active="active"
+          :weather="weatherItem"
+          :active="isSelected"
           :toggle="toggle"
         />
       </v-slide-item>
@@ -48,62 +47,39 @@
   </v-sheet>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
+import { computed, ref } from 'vue'
 import {
-  Component,
-  Prop,
-  Vue,
-} from 'nuxt-property-decorator'
-
-import {
-  Current,
-  Daily,
   FetchType,
-  Hourly,
-  OnecallWeather,
+  type Current,
+  type Daily,
+  type Hourly,
+  type OnecallWeather,
 } from '~/types/Weather'
-@Component
-export default class OnecallWeatherClass extends Vue{
-  @Prop({ type: Object })
-  private item!: OnecallWeather
 
-  @Prop({ type: String })
-  private city!: string
+const props = defineProps<{
+  item?: OnecallWeather
+  city?: string
+}>()
 
-  private selectedWeatherType = FetchType.DAILY
+const selectedWeatherType = ref<FetchType>(FetchType.DAILY)
 
-  private FetchType = FetchType
+const WeatherType = computed<FetchType>(() => selectedWeatherType.value)
 
-  get WeatherType(): FetchType {
-    return this.selectedWeatherType
+const current = computed<Current | undefined>(() => props.item?.current)
+
+const daily = computed<Daily[]>(() => props.item?.daily ?? [])
+
+const hourly = computed<Hourly[]>(() => props.item?.hourly ?? [])
+
+const Weather = computed<Daily[] | Hourly[]>(() => {
+  switch (WeatherType.value) {
+    case FetchType.DAILY:
+      return daily.value
+    case FetchType.HOURLY:
+      return hourly.value
+    default:
+      throw new Error('No such WeatherType => ' + WeatherType.value)
   }
-
-  get Weather(): Daily[] | Hourly[] {
-    switch(this.WeatherType) {
-      case FetchType.DAILY:
-        return this.daily
-      case FetchType.HOURLY:
-        return this.hourly
-      default:
-        throw new Error('No such WeatherType => ' + this.WeatherType)
-    }
-  }
-
-
-  get Item(): OnecallWeather {
-    return this.item
-  }
-
-  get current(): Current {
-    return this.item.current
-  }
-
-  get daily(): Daily[] {
-    return this.item.daily
-  }
-
-  get hourly(): Hourly[] {
-    return this.item.hourly
-  }
-}
+})
 </script>
