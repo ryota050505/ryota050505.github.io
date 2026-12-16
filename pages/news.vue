@@ -1,122 +1,92 @@
 <template>
   <v-row>
     <v-col
-      v-if="!$vuetify.breakpoint.mobile"
+      v-if="!mobile"
       cols="2"
     />
 
     <v-col
-      :cols="!$vuetify.breakpoint.mobile? 8 : 12"
+      :cols="!mobile ? 8 : 12"
     >
       <v-container>
         <v-tabs
           v-model="tab"
           show-arrows
+          color="teal-lighten-3"
         >
-          <v-tabs-slider color="teal lighten-3"/>
-          <v-tab>
+          <v-tab value="qiita">
             Qiita
           </v-tab>
-          <v-tab>
+          <v-tab value="weather">
             Weather
           </v-tab>
         </v-tabs>
 
-        <v-tabs-items v-model="tab">
-          <v-tab-item>
+        <v-window v-model="tab">
+          <v-window-item value="qiita">
             <PagesNewsQiita
-              :items="Qiita"
+              :items="qiita"
             />
-          </v-tab-item>
-          <v-tab-item>
+          </v-window-item>
+          <v-window-item value="weather">
             <v-select
               v-model="selected"
-              :items="SelectorItem"
+              :items="selectorItem"
               label="Prefectual Seat"
             />
             <PagesNewsOnecallWeather
-              :item="OnecallWeather"
-              :city="Selected"
+              :item="onecallWeather"
+              :city="selected"
             />
-          </v-tab-item>
-        </v-tabs-items>
+          </v-window-item>
+        </v-window>
       </v-container>
     </v-col>
 
     <v-col
-      v-if="!$vuetify.breakpoint.mobile"
+      v-if="!mobile"
       cols="2"
     />
   </v-row>
 </template>
 
-<script lang="ts">
-import {
-  Component,
-  Vue,
-  Watch,
-} from 'nuxt-property-decorator'
-
+<script setup lang="ts">
+import { useDisplay } from 'vuetify'
 import { PREFECTURE_LIST } from '~/constants/Weather'
 import {
-  getQiitaPosts
+  getQiitaPosts,
 } from '~/lib/qiitaApi'
 import {
   fetchOnecallWeatherInfo,
 } from '~/lib/weatherApi'
-import head from '~/mixins/head'
-@Component({
-  mixins: [
-    head,
-  ],
+
+usePageHead('News', 'Qiitaや天気情報など、様々な情報をここにまとめて、暇なときに見られるようにするためのページです。')
+
+const { mobile } = useDisplay()
+const config = useRuntimeConfig()
+
+const selected = ref<string>(PREFECTURE_LIST.KYOTO)
+const selectorItem = Object.entries(PREFECTURE_LIST).map(([_, value]) => value)
+const tab = ref('qiita')
+const qiita = ref<any[]>([])
+const onecallWeather = ref<any>({})
+
+onMounted(() => {
+  getQiitaPosts(config.public.QIITA_ENDPOINT_URL as string, config.public.QIITA_API_KEY as string)
+    .then((res: any) => {
+      qiita.value = res ?? []
+    })
+
+  fetchOnecallWeatherInfo(config.public.WEATHER_ENDPOINT_URL as string, config.public.WEATHER_API_KEY as string, PREFECTURE_LIST.KYOTO)
+    .then((res: any) => {
+      onecallWeather.value = res ?? {}
+    })
 })
-export default class NewsPage extends Vue {
 
-  private selected = PREFECTURE_LIST.KYOTO
-
-  private selectorValueList = Object.entries(PREFECTURE_LIST).map(([_, value]) => value)
-
-  private title = 'News'
-  private description = 'Qiitaや天気情報など、様々な情報をここにまとめて、暇なときに見られるようにするためのページです。'
-  private tab: number = 0
-
-  private qiita = []
-  private onecallWeather = {}
-
-  mounted() {
-    getQiitaPosts(this.$config.QIITA_ENDPOINT_URL, this.$config.QIITA_API_KEY)
-      .then((res: any) => {
-        this.qiita = res
-      })
-
-    fetchOnecallWeatherInfo(this.$config.WEATHER_ENDPOINT_URL, this.$config.WEATHER_API_KEY, PREFECTURE_LIST.KYOTO)
-      .then((res: any) => {
-        this.onecallWeather = res
-      })
-  }
-
-  get SelectorItem() {
-    return this.selectorValueList
-  }
-
-  get Selected() {
-    return this.selected
-  }
-
-  get OnecallWeather() {
-    return this.onecallWeather
-  }
-
-  get Qiita() {
-    return this.qiita
-  }
-
-  @Watch('selected')
-  onChangeSelected() {
-    fetchOnecallWeatherInfo(this.$config.WEATHER_ENDPOINT_URL, this.$config.WEATHER_API_KEY, this.selected)
-      .then((res: any) => {
-        this.onecallWeather = res
-      })
-  }
-}
+watch(selected, () => {
+  fetchOnecallWeatherInfo(config.public.WEATHER_ENDPOINT_URL as string, config.public.WEATHER_API_KEY as string, selected.value)
+    .then((res: any) => {
+      onecallWeather.value = res ?? {}
+    })
+})
 </script>
