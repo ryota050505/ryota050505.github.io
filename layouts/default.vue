@@ -1,20 +1,12 @@
 <template>
   <v-app id="inspire">
-    <LayoutsHeaderSp
-      v-if="$vuetify.breakpoint.mobile"
-    />
-    <LayoutsHeader
-      v-else
-    />
+    <LayoutsHeaderSp v-if="mobile" />
+    <LayoutsHeader v-else />
 
-    <v-main class="grey lighten-3">
+    <v-main class="bg-grey-lighten-3">
       <v-container>
-        <v-fade-transition
-          mode="out-in"
-        >
-        <Nuxt
-          keep-alive
-        />
+        <v-fade-transition mode="out-in">
+          <NuxtPage keepalive />
         </v-fade-transition>
       </v-container>
     </v-main>
@@ -22,8 +14,8 @@
   </v-app>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'nuxt-property-decorator'
-@Component
-export default class DefaultLayout extends Vue {}
+<script setup lang="ts">
+import { useDisplay } from 'vuetify'
+
+const { mobile } = useDisplay()
 </script>

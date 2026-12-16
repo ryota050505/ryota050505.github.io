@@ -1,14 +1,13 @@
 <template>
-  <v-hover v-slot="{ hover }">
+  <v-hover v-slot="{ isHovering }">
     <v-btn
       :to="link.to"
-      text
-      nuxt
-      :ripple="{ center: true, class: link.color.split(' ')[0] + '--text' }"
+      variant="text"
+      :ripple="{ center: true }"
     >
       <v-icon
-        large
-        :color="hover || equalPathTo(link.to) ? link.color : ''"
+        size="large"
+        :color="isHovering || equalPathTo(link.to) ? linkColor : ''"
       >
         {{ link.icon }}
       </v-icon>
@@ -17,22 +16,23 @@
   </v-hover>
 </template>
 
-<script lang="ts">
-import {
-  Component,
-  Prop,
-} from 'nuxt-property-decorator'
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 
-import {
+import type {
   Link,
 } from '~/types/LinkList'
-import {
-  Pathable,
-} from '~/types/Pathable'
 
-@Component
-export default class HeaderLink extends Pathable {
-  @Prop({ type: Object, required: true })
-  private link!: Link
-}
+const props = defineProps<{
+  link: Link
+}>()
+
+const route = useRoute()
+
+// types/Pathable.ts の equalPathTo 相当
+const equalPathTo = (path: string): boolean => route.path === path
+
+// Vuetify2形式 'green accent-3' を Vuetify3形式 'green-accent-3' に正規化
+const linkColor = computed(() => props.link.color?.replace(/\s+/g, '-'))
 </script>

@@ -21,7 +21,7 @@ fullscreen: true
 
 最初に、下記コマンドをターミナルで実行し、`Command line tools for Xcode`をインストールします。
 
-```bash:zsh
+```bash [zsh]
   
 $ xcode-select --install
 ```
@@ -29,13 +29,13 @@ $ xcode-select --install
 ## Homebrewのインストール
 
 [HomebrewのHP](https://brew.sh/index_ja)に記載されている、
-```bash:zsh
+```bash [zsh]
   
 $ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 をターミナルで実行します。その後
 
-```bash:zsh
+```bash [zsh]
   
 $ brew -v
 ```
@@ -45,7 +45,7 @@ $ brew -v
 
 ターミナルでbashを使用している方は、こちらの章でHomebrewを用いてzshをインストールします。
 
-```bash:zsh
+```bash [zsh]
   
 $ brew install zsh
 $ ls /usr/local/bin | grep zsh # zshがあることを確認する
@@ -57,14 +57,14 @@ $ echo $SHELL # /usr/local/bin/zsh が使用されていることを確認する
 
 Homebrewでインストールしたgitを使用します。
 
-```bash:zsh
+```bash [zsh]
   
 $ brew install git
 ```
 
 Homebrewでインストールしたgitのパスを通すため、vim等で`~/.zshrc`に以下を追記します。
 
-```bash:~/.zshrc
+```bash [~/.zshrc]
   
 # HomebrewでInstallしたGitを使う
 export PATH=/usr/local/bin/git:$PATH
@@ -72,7 +72,7 @@ export PATH=/usr/local/bin/git:$PATH
 
 Homebrewでインストールしたgitが使用されているか確認します。
 
-```bash:zsh
+```bash [zsh]
   
 $ which git
 /usr/local/bin/git # この表示が出ればok
@@ -80,7 +80,7 @@ $ which git
 
 確認できたら、ついでにgitconfigを設定します。
 
-```bash:zsh
+```bash [zsh]
   
 $ git config --global user.name "適当なユーザネーム"
 $ git config --global user.email "GitHubに登録しているメールアドレス"
@@ -92,7 +92,7 @@ $ git config --global user.email "GitHubに登録しているメールアドレ�
 
 ターミナルで下記のコマンドを実行します。
 
-```bash:zsh
+```bash [zsh]
   
 $ ssh-keygen -t ed25519
 Generating public/private ed25519 key pair.
@@ -101,7 +101,7 @@ Enter passphrase (empty for no passphrase): # パスワードは必ず設定し�
 Enter same passphrase again:
 ```
 
-```bash:zsh
+```bash [zsh]
   
 # 鍵が生成されているか確認
 $ ls ~/.ssh/
@@ -114,7 +114,7 @@ github_ed25519    github_ed25519.pub
 
 ~/.sshに移動し、公開鍵の中身をコピーします。
 
-```bash:zsh
+```bash [zsh]
   
 $ cat ~/.ssh/github_ed25519.pub | pbcopy
 ```
@@ -127,7 +127,7 @@ GitHubのSettings > SSH and GPG keysの画面で、`New SSH key`のボタンを�
 
 まずは`~/.ssh`ディレクトリに`config`を作成し、下記内容を記入します。
 
-```bash:~/.ssh./config
+```bash [~/.ssh./config]
   
 Host github.com
   User git
@@ -139,7 +139,7 @@ Host github.com
 
 確認のために、sshコマンドで通信を試みます。
 
-```bash:zsh
+```bash [zsh]
   
 $ ssh -T git@github.com
 ~ 省略 ~
@@ -157,7 +157,7 @@ Hi username! You've successfully authenticated, but GitHub does not provide shel
 
 ここからはお好みですが、gitコマンドの補完の有効化や、リポジトリの状態、リモートブランチと差分があるか、現在どのブランチで作業しているかなどの情報を、ターミナルに常に表示させるために、`~/.zshrc`に以下を追記します。
 
-```bash:~/.zshrc
+```bash [~/.zshrc]
   
 source /usr/local/Cellar/git/`git version | awk '{print $3}'`/etc/bash_completion.d/git-prompt.sh
 

@@ -67,7 +67,7 @@ Route53では様々なレコードが登録できますが、まずはその中�
 
 <br>
 
-```text:CNAMEレコード
+```text [CNAMEレコード]
   
 レコード名: www.example.com
 レコードタイプ: CNAME

@@ -1,15 +1,13 @@
 <template>
   <div>
-    {{ $dateFns.format(new Date(tatgetDate), 'YYYY.MM.dd') }}
+    {{ format(new Date(tatgetDate), 'yyyy.MM.dd') }}
   </div>
 </template>
 
-<script lang="ts">
-import { Prop } from 'vue-property-decorator'
+<script setup lang="ts">
+import { format } from 'date-fns'
 
-import Base from '~/types/Base'
-export default class FormatDate extends Base {
-  @Prop({ type: String, required: true })
-  private tatgetDate!: string
-}
+defineProps<{
+  tatgetDate: string
+}>()
 </script>

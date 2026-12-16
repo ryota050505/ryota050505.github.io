@@ -2,12 +2,11 @@
   <v-app-bar
     app
     color="base"
-    flat
+    elevation="0"
     hide-on-scroll
   >
     <v-container class="py-0 fill-height">
-      <MaterialsLogo
-      />
+      <MaterialsLogo />
 
       <MaterialsHeaderLink
         v-for="(link, i) in linkList"
@@ -18,20 +17,13 @@
   </v-app-bar>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
 import {
-  Component,
-  Vue,
-} from 'nuxt-property-decorator'
-
-import {
-  LINK_LIST
+  LINK_LIST,
 } from '~/constants/Header'
-import {
+import type {
   LinkList,
 } from '~/types/LinkList'
-@Component
-export default class Header extends Vue {
-  protected linkList: LinkList = LINK_LIST
-}
+
+const linkList: LinkList = LINK_LIST
 </script>

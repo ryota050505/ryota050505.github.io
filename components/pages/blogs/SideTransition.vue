@@ -2,21 +2,20 @@
   <div class="mb-5">
     <v-menu transition="scroll-y-transition">
       <template
-        #activator="{ on: menu, attrs }"
+        #activator="{ props: menuProps }"
       >
         <v-tooltip
-          bottom
+          location="bottom"
         >
           <template
-            #activator="{ on: tooltip }"
+            #activator="{ props: tooltipProps }"
           >
             <v-btn
-              style="text-transform:none"
-              v-bind="attrs"
+              style="text-transform: none"
+              v-bind="{ ...tooltipProps, ...menuProps }"
               width="100%"
-              v-on="{ ...tooltip, ...menu }"
             >
-            <v-icon>{{ icon }}</v-icon>{{ displayText }}
+              <v-icon>{{ icon }}</v-icon>{{ displayText }}
             </v-btn>
           </template>
           <span>
@@ -33,7 +32,7 @@
           <v-list-item-title
             class="text-center"
           >
-            {{ item.text + (item.count !== 0 ? '(' + item.count + ')': '')}}
+            {{ item.text + (item.count !== 0 ? '(' + item.count + ')' : '') }}
           </v-list-item-title>
         </v-list-item>
       </v-list>
@@ -41,25 +40,11 @@
   </div>
 </template>
 
-<script lang="ts">
-import {
-  Component,
-  Prop,
-  Vue,
-} from 'nuxt-property-decorator'
-
-@Component
-export default class BlogsSideTransition extends Vue {
-  @Prop({ type:String, required: true })
-  private displayText!: string
-
-  @Prop({ type:String, required: true })
-  private toolTipText!: string
-
-  @Prop({ type: Array, required: true })
-  private items!: Array<any>
-
-  @Prop({ type: String })
-  private icon!: string
-}
+<script setup lang="ts">
+defineProps<{
+  displayText: string
+  toolTipText: string
+  items: Array<{ text: string, count: number, func: (text: string) => void }>
+  icon?: string
+}>()
 </script>

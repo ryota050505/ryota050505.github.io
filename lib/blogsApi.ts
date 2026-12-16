@@ -1,74 +1,53 @@
-export const fetchBlogList = async ($content: any) => {
+// @nuxt/content v3 の queryCollection を使ったブログ取得（旧 $content API の代替）
 
-  const query = $content(
-    'blog',
-    { deep: true }
-  )
-  .sortBy('position', 'desc')
-
-  const blogList = await query.fetch()
+export const fetchBlogList = async () => {
+  const blogList = await queryCollection('blog')
+    .order('position', 'DESC')
+    .all()
 
   return {
     blogList,
   }
 }
 
-export const fetchCategoryList = async ($content: any) => {
+export const fetchCategoryList = async () => {
+  const blogs = await queryCollection('blog')
+    .select('category')
+    .all()
 
-  let categories = await $content(
-    'blog',
-    { deep: true }
+  const categories = [...new Set(blogs.map(r => r.category).filter(Boolean))]
+
+  return Promise.all(
+    categories.map(async (c) => {
+      const res = await queryCollection('blog')
+        .select('path')
+        .where('category', '=', c)
+        .all()
+      return {
+        category: c as string,
+        showName: c + '(' + res.length + ')',
+      }
+    }),
   )
-  .only(['category'])
-  .fetch()
-  .then((res: any) => {
-    // 重複を消去
-    return  [
-      ...new Set(
-        res.map((r: any) => r.category)
-      )
-    ]
-  })
-
-  categories = await Promise.all(categories.map((c: string) => $content('blog')
-    .only(['slug'])
-    .where({ category: c })
-    .fetch()
-    .then((res: any) => ({
-      category: c,
-      showName: c + '(' + res.length + ')',
-    }))
-  ))
-
-  return categories
 }
 
-export const fetchTagList = async ($content: any) => {
+export const fetchTagList = async () => {
+  const blogs = await queryCollection('blog')
+    .select('tags')
+    .all()
 
-  let tags = await $content(
-    'blog',
-    { deep: true }
+  const tags = [...new Set(blogs.flatMap(r => r.tags ?? []))]
+
+  return Promise.all(
+    tags.map(async (t) => {
+      const res = await queryCollection('blog')
+        .select('path')
+        .where('tags', 'LIKE', `%"${t}"%`)
+        .all()
+      return {
+        tag: t,
+        showName: t + ' (' + res.length + ')',
+      }
+    }),
   )
-  .only(['tags'])
-  .fetch()
-  .then((res: any) => {
-    // 重複を消去
-    return  [
-      ...new Set(
-        res.flatMap((r: any) => r.tags)
-      )
-    ]
-  })
-
-  tags = await Promise.all(tags.map((t: string) => $content('blog')
-    .only(['slug'])
-    .where({ tags: { $contains: t } })
-    .fetch()
-    .then((res: any) => ({
-      tag: t,
-      showName: t + ' (' + res.length + ')',
-    }))
-  ))
-
-  return tags
 }

@@ -1,8 +1,7 @@
 <template>
   <v-alert
-    border="right"
-    text
-    colored-border
+    border="end"
+    variant="tonal"
     type="info"
     elevation="2"
   >

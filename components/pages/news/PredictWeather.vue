@@ -2,15 +2,12 @@
   <v-card
     class="mx-auto"
     max-width="400"
-    light
   >
-    <v-list-item two-line>
-      <v-list-item-content>
-        <v-list-item-title class="text-h5">
-          {{ items.city.name }}
-        </v-list-item-title>
-        <v-list-item-subtitle>Mon, 12:30 PM, Mostly sunny</v-list-item-subtitle>
-      </v-list-item-content>
+    <v-list-item>
+      <v-list-item-title class="text-h5">
+        {{ items?.city?.name }}
+      </v-list-item-title>
+      <v-list-item-subtitle>Mon, 12:30 PM, Mostly sunny</v-list-item-subtitle>
     </v-list-item>
 
     <v-card-text>
@@ -26,109 +23,109 @@
             src="https://cdn.vuetifyjs.com/images/cards/sun.png"
             alt="Sunny image"
             width="92"
-          ></v-img>
+          />
         </v-col>
       </v-row>
     </v-card-text>
 
     <v-list-item>
-      <v-list-item-icon>
+      <template #prepend>
         <v-icon>mdi-send</v-icon>
-      </v-list-item-icon>
+      </template>
       <v-list-item-subtitle>23 km/h</v-list-item-subtitle>
     </v-list-item>
 
     <v-list-item>
-      <v-list-item-icon>
+      <template #prepend>
         <v-icon>mdi-cloud-download</v-icon>
-      </v-list-item-icon>
+      </template>
       <v-list-item-subtitle>48%</v-list-item-subtitle>
     </v-list-item>
 
     <v-slider
       v-model="time"
       :max="6"
-      :tick-labels="labels"
+      :step="1"
+      :ticks="tickLabels"
       class="mx-4"
-      ticks
+      show-ticks="always"
     />
 
     <v-list class="transparent">
       <v-list-item
-        v-for="(item, i) in items.list"
+        v-for="(item, i) in items?.list ?? []"
         :key="i"
       >
+        <template #prepend>
+          <v-icon>{{ item.weather[0]?.icon }}</v-icon>
+        </template>
         <v-list-item-title>{{ item.dt_txt }}</v-list-item-title>
-
-        <v-list-item-icon>
-          <v-icon>{{ item.weather.icon }}</v-icon>
-        </v-list-item-icon>
-
         <v-list-item-subtitle class="text-right">
-          {{ item.main.temp_min + '&deg;C' + '/' + item.main.temp_max + '&deg;C'}}
+          {{ item.main.temp_min + '&deg;C' + '/' + item.main.temp_max + '&deg;C' }}
         </v-list-item-subtitle>
       </v-list-item>
     </v-list>
   </v-card>
 </template>
 
-<script lang="ts">
-import {
-  Component,
-  Prop,
-  Vue,
-} from 'nuxt-property-decorator'
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import type { ForestWeather } from '~/types/Weather'
 
-import {
-  ForestWeather,
-} from '~/types/Weather'
-@Component
-export default class PredictWeather extends Vue{
-  @Prop({ type: Object })
-  private items!: ForestWeather
+const props = defineProps<{
+  items?: ForestWeather
+}>()
 
-  private model: number = 0
+const model = ref(0)
 
-  private gradients = [
-    ['#222'],
-    ['#42b3f4'],
-    ['red', 'orange', 'yellow'],
-    ['purple', 'violet'],
-    ['#00c6ff', '#F0F', '#FF0'],
-    ['#f72047', '#ffd200', '#1feaea'],
-  ]
+const time = ref(0)
 
-  get showItem() {
-    const result = this.items.list.map((cloud: any) => cloud.main.temp)
-    return this.sliceByNumber(result, 5)
-  }
+const labels = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']
 
-  get showLabel() {
-    const result = this.items.list.map((cloud: any) => cloud.dt_txt)
-    return this.sliceByNumber(result, 5)
-  }
+// Vuetify3 の v-slider ticks は Record<number, string> 形式で渡す
+const tickLabels = computed<Record<number, string>>(() =>
+  Object.fromEntries(labels.map((label, i) => [i, label])),
+)
 
-  private sliceByNumber(array: Array<object>, number: number) {
-    const length = Math.ceil(array.length / number)
-    const res = new Array(length).fill(0).map((_, i) => array.slice(i * number, (i + 1) * number))
-    return res
-  }
+const gradients = [
+  ['#222'],
+  ['#42b3f4'],
+  ['red', 'orange', 'yellow'],
+  ['purple', 'violet'],
+  ['#00c6ff', '#F0F', '#FF0'],
+  ['#f72047', '#ffd200', '#1feaea'],
+]
 
-  private headers = [
-    { text: '現在の気温', value: 'main.temp' },
-    { text: '最高気温', value: 'main.temp_max'},
-    { text: '最低気温', value: 'main.temp_min'},
-    { text: '湿度', value: 'main.humidity'},
-    { text: '気圧', value: 'main.pressure' },
-    { text: '風速', value: 'wind.speed'},
-    { text: '日時', value: 'dt_txt' },
-  ]
+const showItem = computed(() => {
+  const result = (props.items?.list ?? []).map(cloud => cloud.main.temp)
+  return sliceByNumber(result, 5)
+})
 
-  getColor(temp: number) {
-    if (temp < 10) return 'blue'
-    else if (temp < 20) return 'green'
-    else if (temp < 25) return 'orange'
-    else return 'red'
-  }
+const showLabel = computed(() => {
+  const result = (props.items?.list ?? []).map(cloud => cloud.dt_txt)
+  return sliceByNumber(result, 5)
+})
+
+function sliceByNumber<T>(array: T[], number: number): T[][] {
+  const length = Math.ceil(array.length / number)
+  const res = new Array(length).fill(0).map((_, i) => array.slice(i * number, (i + 1) * number))
+  return res
+}
+
+const headers = [
+  { title: '現在の気温', key: 'main.temp' },
+  { title: '最高気温', key: 'main.temp_max' },
+  { title: '最低気温', key: 'main.temp_min' },
+  { title: '湿度', key: 'main.humidity' },
+  { title: '気圧', key: 'main.pressure' },
+  { title: '風速', key: 'wind.speed' },
+  { title: '日時', key: 'dt_txt' },
+]
+
+function getColor(temp: number) {
+  if (temp < 10) return 'blue'
+  else if (temp < 20) return 'green'
+  else if (temp < 25) return 'orange'
+  else return 'red'
 }
 </script>

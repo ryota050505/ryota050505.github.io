@@ -1,21 +1,19 @@
 <template>
   <v-tooltip
-    :top="!isBottom"
-    :bottom="isBottom"
+    :location="isBottom ? 'bottom' : 'top'"
   >
     <template
-      #activator="{ on: tooltip }"
+      #activator="{ props }"
     >
       <v-btn
-        nuxt
         :aria-label="ariaLabel"
         :to="to"
         :icon="isIcon"
-        v-on="{ ...tooltip }"
+        v-bind="props"
       >
-      <slot
-        name="top"
-      />
+        <slot
+          name="top"
+        />
       </v-btn>
     </template>
     <slot
@@ -24,25 +22,14 @@
   </v-tooltip>
 </template>
 
-<script lang="ts">
-import {
-  Component,
-  Prop,
-  Vue,
-} from 'nuxt-property-decorator'
-
-@Component
-export default class TransitionToolTip extends Vue {
-  @Prop({ type: Object, required: true })
-  private to!:string | object
-
-  @Prop({ type: Boolean, default: false })
-  private isIcon!:boolean
-
-  @Prop({ type: Boolean, default: false })
-  private isBottom!: boolean
-
-  @Prop({ type: String, required: true})
-  private ariaLabel!: string
-}
+<script setup lang="ts">
+withDefaults(defineProps<{
+  to: string | object
+  isIcon?: boolean
+  isBottom?: boolean
+  ariaLabel: string
+}>(), {
+  isIcon: false,
+  isBottom: false,
+})
 </script>

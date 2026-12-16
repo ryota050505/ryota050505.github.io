@@ -2,11 +2,10 @@
   <v-footer
     app
     absolute
-    padless
   >
     <v-card
-      flat
-      tile
+      variant="flat"
+      rounded="0"
       class="text-center"
       width="100%"
       color="base"
@@ -20,10 +19,10 @@
           icon
           @click="jumpLinkTo(icon.to)"
         >
-          <v-hover v-slot="{ hover }">
+          <v-hover v-slot="{ isHovering }">
             <v-icon
-              x-large
-              :color="hover ? icon.color : ''"
+              size="x-large"
+              :color="isHovering ? icon.color : ''"
             >
               {{ icon.icon }}
             </v-icon>
@@ -31,10 +30,10 @@
         </v-btn>
       </v-card-text>
 
-      <v-divider/>
+      <v-divider />
 
       <v-card-text
-        class="white--text"
+        class="text-white"
       >
         &copy; 2022<span v-if="new Date().getFullYear() != 2022"> - {{ new Date().getFullYear() }}</span> - りょーた
       </v-card-text>
@@ -42,23 +41,13 @@
   </v-footer>
 </template>
 
-<script lang="ts">
-import {
-  Component,
-  Vue,
-} from 'nuxt-property-decorator'
-
+<script setup lang="ts">
 import {
   FOOTER_CONTACT_LIST,
 } from '~/constants/Footer'
 import {
-  jumpLinkTo
+  jumpLinkTo,
 } from '~/lib/link'
-@Component
-export default class FooterComponent extends Vue {
 
-  contactList = FOOTER_CONTACT_LIST
-
-  private jumpLinkTo = jumpLinkTo
-}
+const contactList = FOOTER_CONTACT_LIST
 </script>

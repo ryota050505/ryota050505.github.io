@@ -1,33 +1,30 @@
 <template>
-  <v-row>
+  <v-row v-if="blog">
     <v-col
-      v-if="!$vuetify.breakpoint.mobile"
+      v-if="!mobile"
       cols="2"
       class="toc-wrapper"
     >
       <div class="p-toc-container">
-        <v-list color="transparent">
+        <v-list color="transparent" theme="light">
           <v-list-item
-            v-for="link in blog.toc"
+            v-for="link in tocLinks"
             :key="link.id"
-            v-scroll-to="`#${link.id}`"
             link
-            light
+            @click="scrollToHash(link.id)"
           >
-            <v-list-item-content>
-              <v-list-item-title> {{ link.text }} </v-list-item-title>
-            </v-list-item-content>
+            <v-list-item-title> {{ link.text }} </v-list-item-title>
           </v-list-item>
         </v-list>
       </div>
     </v-col>
 
     <v-col
-      :cols="$vuetify.breakpoint.mobile? 12 : 8"
+      :cols="mobile ? 12 : 8"
     >
       <v-sheet
         rounded="lg"
-        light
+        theme="light"
       >
         <v-container>
           <article>
@@ -39,10 +36,9 @@
               </template>
             </v-breadcrumbs>
             <v-img
-              :src="require(`@/assets/img/${blog.imgsrc ? blog.imgsrc : 'nuxtjs_vuetify.png'}`)"
-              contain
+              :src="resolveImg(blog.imgsrc ? blog.imgsrc : 'nuxtjs_vuetify.png')"
               style="opacity: 0.7;"
-              :aspect-ratio="16/9"
+              :aspect-ratio="16 / 9"
               height="214px"
               max-height="214px"
             />
@@ -61,9 +57,9 @@
                     {{ tag }}
                   </PagesBlogsCardTag>
                 </div>
-                <div>
-                  <v-icon small>{{ UPDATE_ICON }}</v-icon>
-                  <span>{{ $dateFns.format(new Date(blog.updatedAt), 'yyyy.MM.dd') }}</span>
+                <div v-if="blog.updatedAt">
+                  <v-icon size="small">mdi-update</v-icon>
+                  <span>{{ format(new Date(blog.updatedAt), 'yyyy.MM.dd') }}</span>
                 </div>
               </div>
               <h1
@@ -72,12 +68,9 @@
                 {{ blog.title }}
               </h1>
             </div>
-            <NuxtContent
-              :class="
-                'markdown-body ' +
-                $vuetify.breakpoint.mobile ? 'mx-1' : 'mx-5'
-              "
-              :document="blog"
+            <ContentRenderer
+              :class="'markdown-body ' + (mobile ? 'mx-1' : 'mx-5')"
+              :value="blog"
             />
           </article>
           <MaterialsPrevNext
@@ -88,79 +81,77 @@
       </v-sheet>
     </v-col>
     <v-col
-      v-if="!$vuetify.breakpoint.mobile"
+      v-if="!mobile"
       cols="2"
     />
   </v-row>
 </template>
 
-<script lang="ts">
-import {
-  mdiUpdate,
-} from '@mdi/js'
-import {
-  Component,
-  Vue,
-} from 'nuxt-property-decorator'
+<script setup lang="ts">
+import { format } from 'date-fns'
+import { useDisplay } from 'vuetify'
+import { resolveImg } from '~/lib/img'
 
-import head from '~/mixins/head'
+const route = useRoute()
+const { mobile } = useDisplay()
 
-@Component({
-  async asyncData({ $content, params}: {$content: any, params: any }) {
-    const blog = await $content('blog', params.slug).fetch()
+const slug = route.params.slug as string
+const path = `/blog/${slug}`
 
-    const [prev, next] = await $content('blog', { deep: true })
-      .only(['title', 'slug'])
-      .sortBy('position', 'asc')
-      .surround(params.slug)
-      .fetch()
+const { data: blog } = await useAsyncData(path, () =>
+  queryCollection('blog').path(path).first(),
+)
 
-    const breadcrumbs = [
-      {
-        text: 'blogs',
-        disabled: false,
-        to: '/blogs',
-      },
-      {
-        text: blog.title,
-        disabled: true,
-        to: blog.path,
-      }
-    ]
-
-    return {
-      blog,
-      prev,
-      next,
-      breadcrumbs,
-      title: blog.title,
-      description: blog.description
-    }
-  },
-  mixins: [
-    head,
-  ],
-})
-export default class BlogDetail extends Vue {
-
-  private blog?: any
-
-  private UPDATE_ICON = mdiUpdate
-
-  mounted() {
-    if (!process.browser) return
-    this.$nextTick(() => {
-      setTimeout(this.moveToHash, 200)
-    })
-  }
-
-  private moveToHash() {
-    const hash = this.$route.hash
-    if (hash && hash.match(/^#.+$/)) {
-      this.$scrollTo(decodeURI(hash))
-    }
-  }
+if (!blog.value) {
+  throw createError({ statusCode: 404, statusMessage: 'Page not found' })
 }
+
+const { data: surroundings } = await useAsyncData(`${path}-surround`, () =>
+  queryCollectionItemSurroundings('blog', path, {
+    fields: ['title', 'path'],
+  }).order('position', 'ASC'),
+)
+
+const prev = computed(() => {
+  const item = surroundings.value?.[0]
+  return item ? { title: item.title, slug: item.path.replace('/blog/', '') } : null
+})
+const next = computed(() => {
+  const item = surroundings.value?.[1]
+  return item ? { title: item.title, slug: item.path.replace('/blog/', '') } : null
+})
+
+const breadcrumbs = computed(() => [
+  {
+    title: 'blogs',
+    disabled: false,
+    to: '/blogs/',
+  },
+  {
+    title: blog.value?.title ?? '',
+    disabled: true,
+    to: blog.value?.path ?? '',
+  },
+])
+
+const tocLinks = computed(() => (blog.value as any)?.body?.toc?.links ?? [])
+
+usePageHead(blog.value.title, blog.value.description ?? '')
+
+const scrollToHash = (id: string) => {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+}
+
+onMounted(() => {
+  nextTick(() => {
+    setTimeout(() => {
+      const hash = route.hash
+      if (hash && hash.match(/^#.+$/)) {
+        document.querySelector(decodeURI(hash))?.scrollIntoView()
+      }
+    }, 200)
+  })
+})
 </script>
 
 <style lang="scss">

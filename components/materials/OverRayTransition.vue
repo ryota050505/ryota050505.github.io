@@ -2,29 +2,23 @@
   <v-fade-transition>
     <v-overlay
       v-if="hover"
+      :model-value="hover"
       :z-index="0"
-      absolute
-      color="black"
+      contained
+      scrim="black"
     >
       <div
         class="text-center"
         style="font-weight: bold;"
       >
-        <slot/>
+        <slot />
       </div>
     </v-overlay>
   </v-fade-transition>
 </template>
 
-<script lang="ts">
-import {
-  Component,
-  Prop,
-  Vue,
-} from 'nuxt-property-decorator'
-@Component
-export default class extends Vue {
-  @Prop({ type: Boolean, required: true })
-  private hover!: boolean
-}
+<script setup lang="ts">
+defineProps<{
+  hover: boolean
+}>()
 </script>
